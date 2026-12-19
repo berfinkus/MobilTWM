@@ -19,12 +19,6 @@ class _TwmAppState extends State<TwmApp> {
   final _game = GameController();
 
   @override
-  void dispose() {
-    _game.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'TWM — Travel With Me',
