@@ -6,7 +6,7 @@ void main() {
   testWidgets('TWM keşif ana ekranı açılır', (WidgetTester tester) async {
     await tester.pumpWidget(const TwmApp());
 
-    expect(find.text('KEŞFEDİLECEK ŞEHİRLER'), findsOneWidget);
+    expect(find.text('TWM GEZGİNİ'), findsOneWidget);
   });
 
   testWidgets('şehir seçimi rota ekranına götürür', (
@@ -26,6 +26,6 @@ void main() {
     await tester.tap(find.text('İstanbul').first);
     await tester.pumpAndSettle();
     expect(find.text('Büyükada günübirlik keşif'), findsOneWidget);
-    expect(find.text('Rotayı başlat (+50 puan)'), findsOneWidget);
+    expect(find.text('GEZGİN HARİTASI'), findsOneWidget);
   });
 }

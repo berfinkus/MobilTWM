@@ -5,17 +5,17 @@ import '../domain/city.dart';
 import 'city_selection_screen.dart';
 import 'route_journey_screen.dart';
 
-const _background = Color(0xFF211007);
-const _panel = Color(0xFF3A1D0B);
-const _panelLight = Color(0xFF5B2B0F);
-const _gold = Color(0xFFE9A33A);
-const _goldLight = Color(0xFFFFD777);
-const _cream = Color(0xFFFFF2D9);
-const _mutedCream = Color(0xFFD7B98A);
+const _background = Color(0xFFFFF5E5);
+const _panel = Color(0xFFFFE7BD);
+const _panelLight = Color(0xFFFFFBF2);
+const _orange = Color(0xFFE87920);
+const _orangeDark = Color(0xFF9E4112);
+const _gold = Color(0xFFFFB532);
+const _ink = Color(0xFF3D220F);
+const _muted = Color(0xFF855D40);
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.game});
-
   final GameController game;
 
   void _openCity(BuildContext context, City city) {
@@ -62,12 +62,12 @@ class HomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 22),
               const Text(
-                'KEŞFEDİLECEK ŞEHİRLER',
+                'KEŞİF ÇANTASI',
                 style: TextStyle(
-                  color: _goldLight,
+                  color: _orangeDark,
                   fontSize: 14,
                   fontWeight: FontWeight.w900,
-                  letterSpacing: 1.1,
+                  letterSpacing: 1.2,
                 ),
               ),
               const SizedBox(height: 10),
@@ -108,85 +108,76 @@ class _PlayerPanel extends StatelessWidget {
   final int completedRoutes;
 
   @override
-  Widget build(BuildContext context) {
-    return _GamePanel(
-      padding: const EdgeInsets.all(14),
-      child: Row(
-        children: [
-          Container(
-            width: 54,
-            height: 54,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: _gold,
-              border: Border.all(color: _goldLight, width: 3),
-            ),
-            alignment: Alignment.center,
-            child: const Text(
-              '01',
-              style: TextStyle(
-                color: _background,
-                fontWeight: FontWeight.w900,
-                fontSize: 18,
-              ),
+  Widget build(BuildContext context) => _GamePanel(
+    padding: const EdgeInsets.all(14),
+    child: Row(
+      children: [
+        Container(
+          width: 54,
+          height: 54,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: _gold,
+            border: Border.all(color: _orangeDark, width: 3),
+          ),
+          alignment: Alignment.center,
+          child: const Text(
+            '01',
+            style: TextStyle(
+              color: _ink,
+              fontWeight: FontWeight.w900,
+              fontSize: 18,
             ),
           ),
-          const SizedBox(width: 12),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'TWM GEZGİNİ',
-                  style: TextStyle(
-                    color: _cream,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                SizedBox(height: 7),
-                ClipRRect(
-                  borderRadius: BorderRadius.all(Radius.circular(10)),
-                  child: LinearProgressIndicator(
-                    value: .28,
-                    minHeight: 8,
-                    backgroundColor: Color(0xFF201006),
-                    color: _gold,
-                  ),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  'Seviye 1 · İlk keşfine hazır',
-                  style: TextStyle(color: _mutedCream, fontSize: 11),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
-          Column(
+        ),
+        const SizedBox(width: 12),
+        const Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(
-                Icons.monetization_on_rounded,
-                color: _goldLight,
-                size: 22,
-              ),
               Text(
-                '$points',
-                style: const TextStyle(
-                  color: _cream,
+                'TWM GEZGİNİ',
+                style: TextStyle(
+                  color: _ink,
+                  fontSize: 17,
                   fontWeight: FontWeight.w900,
                 ),
               ),
+              SizedBox(height: 7),
+              ClipRRect(
+                borderRadius: BorderRadius.all(Radius.circular(10)),
+                child: LinearProgressIndicator(
+                  value: .28,
+                  minHeight: 8,
+                  backgroundColor: Color(0xFFFFF7E8),
+                  color: _orange,
+                ),
+              ),
+              SizedBox(height: 4),
               Text(
-                '$completedRoutes rota',
-                style: const TextStyle(color: _mutedCream, fontSize: 10),
+                'Seviye 1 · İlk keşfine hazır',
+                style: TextStyle(color: _muted, fontSize: 11),
               ),
             ],
           ),
-        ],
-      ),
-    );
-  }
+        ),
+        const SizedBox(width: 10),
+        Column(
+          children: [
+            const Icon(Icons.monetization_on_rounded, color: _orange, size: 22),
+            Text(
+              '$points',
+              style: const TextStyle(color: _ink, fontWeight: FontWeight.w900),
+            ),
+            Text(
+              '$completedRoutes rota',
+              style: const TextStyle(color: _muted, fontSize: 10),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
 }
 
 class _ActiveRoutePanel extends StatelessWidget {
@@ -198,22 +189,22 @@ class _ActiveRoutePanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final city = game.selectedCity;
     final active = city != null && !game.isRouteComplete;
-    final title = active ? city.routeName : 'İlk rotanı seç';
+    final title = active ? city.routeName : 'İlk maceran hazır!';
     final detail = active
         ? '${city.name} · ${game.completedStops}/${city.stops.length} durak tamamlandı'
-        : 'Bir şehir kartına dokun ve maceraya başla.';
+        : 'Bir şehir kutusuna dokun, karakterin rota üzerinde yürüsün.';
     return _GamePanel(
       onTap: onTap,
       padding: const EdgeInsets.all(18),
       child: Stack(
         children: [
           const Positioned(
-            right: 2,
-            top: -2,
+            right: 3,
+            top: 0,
             child: Icon(
-              Icons.explore_rounded,
-              color: Color(0x22FFE9B0),
-              size: 105,
+              Icons.person_pin_circle_rounded,
+              color: Color(0x22E87920),
+              size: 112,
             ),
           ),
           Column(
@@ -222,34 +213,31 @@ class _ActiveRoutePanel extends StatelessWidget {
               const Text(
                 'AKTİF MACERA',
                 style: TextStyle(
-                  color: _goldLight,
+                  color: _orangeDark,
                   fontWeight: FontWeight.w900,
                   letterSpacing: 1.1,
                   fontSize: 12,
                 ),
               ),
-              const SizedBox(height: 17),
+              const SizedBox(height: 15),
               Text(
                 title,
                 style: const TextStyle(
-                  color: _cream,
+                  color: _ink,
                   fontWeight: FontWeight.w900,
-                  fontSize: 25,
+                  fontSize: 26,
                   height: 1.05,
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
-                detail,
-                style: const TextStyle(color: _mutedCream, height: 1.35),
-              ),
+              Text(detail, style: const TextStyle(color: _muted, height: 1.35)),
               const SizedBox(height: 18),
               Row(
                 children: [
                   const _RouteBadge(icon: Icons.directions_walk_rounded),
                   const Expanded(
                     child: Divider(
-                      color: Color(0xFFBC6B27),
+                      color: Color(0xFFEFB675),
                       indent: 7,
                       endIndent: 7,
                     ),
@@ -257,7 +245,7 @@ class _ActiveRoutePanel extends StatelessWidget {
                   const _RouteBadge(icon: Icons.directions_boat_rounded),
                   const Expanded(
                     child: Divider(
-                      color: Color(0xFFBC6B27),
+                      color: Color(0xFFEFB675),
                       indent: 7,
                       endIndent: 7,
                     ),
@@ -273,9 +261,9 @@ class _ActiveRoutePanel extends StatelessWidget {
               const Align(
                 alignment: Alignment.centerRight,
                 child: Text(
-                  'DOKUN VE AÇ  →',
+                  'DOKUN VE OYNA  →',
                   style: TextStyle(
-                    color: _goldLight,
+                    color: _orangeDark,
                     fontWeight: FontWeight.w900,
                     fontSize: 11,
                     letterSpacing: .7,
@@ -298,11 +286,11 @@ class _RouteBadge extends StatelessWidget {
     width: 37,
     height: 37,
     decoration: BoxDecoration(
-      color: const Color(0xFF241106),
-      border: Border.all(color: _gold, width: 1.5),
+      color: _panelLight,
+      border: Border.all(color: _orange, width: 1.7),
       shape: BoxShape.circle,
     ),
-    child: Icon(icon, color: _goldLight, size: 19),
+    child: Icon(icon, color: _orangeDark, size: 19),
   );
 }
 
@@ -312,54 +300,52 @@ class _CitySlot extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return _GamePanel(
-      onTap: onTap,
-      padding: const EdgeInsets.all(12),
-      child: Stack(
-        children: [
-          Positioned(
-            right: -9,
-            top: -8,
-            child: Icon(city.icon, color: const Color(0x335D2B0C), size: 89),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: city.cardColor,
-                  borderRadius: BorderRadius.circular(11),
-                  border: Border.all(color: _goldLight),
-                ),
-                child: Icon(city.icon, color: _background, size: 23),
+  Widget build(BuildContext context) => _GamePanel(
+    onTap: onTap,
+    padding: const EdgeInsets.all(12),
+    child: Stack(
+      children: [
+        Positioned(
+          right: -9,
+          top: -8,
+          child: Icon(city.icon, color: const Color(0x22E87920), size: 89),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: city.cardColor,
+                borderRadius: BorderRadius.circular(11),
+                border: Border.all(color: _orange, width: 1.5),
               ),
-              const Spacer(),
-              Text(
-                city.name,
-                style: const TextStyle(
-                  color: _cream,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 17,
-                ),
+              child: Icon(city.icon, color: _ink, size: 23),
+            ),
+            const Spacer(),
+            Text(
+              city.name,
+              style: const TextStyle(
+                color: _ink,
+                fontWeight: FontWeight.w900,
+                fontSize: 17,
               ),
-              const SizedBox(height: 3),
-              Text(
-                city.stops.length == 3 ? '3 DURAK · AÇIK' : 'ROTA HAZIR',
-                style: const TextStyle(
-                  color: _mutedCream,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
-                ),
+            ),
+            const SizedBox(height: 3),
+            const Text(
+              '3 DURAK · OYNA',
+              style: TextStyle(
+                color: _muted,
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
               ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
 }
 
 class _QuestPanel extends StatelessWidget {
@@ -370,11 +356,7 @@ class _QuestPanel extends StatelessWidget {
     padding: const EdgeInsets.all(15),
     child: Row(
       children: [
-        const Icon(
-          Icons.workspace_premium_rounded,
-          color: _goldLight,
-          size: 34,
-        ),
+        const Icon(Icons.workspace_premium_rounded, color: _orange, size: 34),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -383,7 +365,7 @@ class _QuestPanel extends StatelessWidget {
               const Text(
                 'GÜNLÜK GÖREV',
                 style: TextStyle(
-                  color: _goldLight,
+                  color: _orangeDark,
                   fontWeight: FontWeight.w900,
                   fontSize: 11,
                   letterSpacing: .8,
@@ -394,7 +376,7 @@ class _QuestPanel extends StatelessWidget {
                 completedRoutes == 0
                     ? 'Bir rota tamamla ve ilk rozetini kazan.'
                     : 'Yeni bir rota seçerek gezginliğini sürdür.',
-                style: const TextStyle(color: _cream, height: 1.35),
+                style: const TextStyle(color: _ink, height: 1.35),
               ),
             ],
           ),
@@ -411,34 +393,32 @@ class _GamePanel extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: _panel,
+  Widget build(BuildContext context) => Material(
+    color: _panel,
+    borderRadius: BorderRadius.circular(19),
+    child: InkWell(
+      onTap: onTap,
       borderRadius: BorderRadius.circular(19),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(19),
-        child: Ink(
-          padding: padding,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(19),
-            border: Border.all(color: _gold, width: 1.4),
-            gradient: const LinearGradient(
-              colors: [_panelLight, _panel],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x88000000),
-                blurRadius: 9,
-                offset: Offset(0, 5),
-              ),
-            ],
+      child: Ink(
+        padding: padding,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(19),
+          border: Border.all(color: _orange, width: 2),
+          gradient: const LinearGradient(
+            colors: [_panelLight, _panel],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
-          child: child,
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x33803A0A),
+              blurRadius: 10,
+              offset: Offset(0, 5),
+            ),
+          ],
         ),
+        child: child,
       ),
-    );
-  }
+    ),
+  );
 }
