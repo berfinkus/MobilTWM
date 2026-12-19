@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../application/game_controller.dart';
 import '../domain/city.dart';
-import 'island_exploration_screen.dart';
 
 const _orange = Color(0xFFE87920);
 const _orangeDark = Color(0xFF9E4112);
@@ -42,21 +41,6 @@ class RouteJourneyScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 18),
                 _AdventureMap(city: city, game: game),
-                const SizedBox(height: 12),
-                FilledButton.icon(
-                  onPressed: complete
-                      ? null
-                      : () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) =>
-                                  IslandExplorationScreen(game: game),
-                            ),
-                          );
-                        },
-                  icon: const Icon(Icons.gamepad_rounded),
-                  label: const Text('JOYSTICK İLE SERBEST GEZ'),
-                ),
                 const SizedBox(height: 12),
                 if (complete)
                   const _CompletionCard()
