@@ -12,6 +12,7 @@ class IstanbulPlace {
     required this.heroImageUrl,
     required this.galleryImageUrls,
     required this.points,
+    this.model3dUrl,
   });
 
   final String id;
@@ -24,6 +25,7 @@ class IstanbulPlace {
   final String heroImageUrl;
   final List<String> galleryImageUrls;
   final int points;
+  final String? model3dUrl;
 }
 
 const buyukadaPierImage =
@@ -32,6 +34,10 @@ const ayaYorgiChurchImage =
     'https://commons.wikimedia.org/wiki/Special:FilePath/Adalar%205546.jpg?width=1200';
 const ayaYorgiHillImage =
     'https://commons.wikimedia.org/wiki/Special:FilePath/B%C3%BCy%C3%BCkada%20Ayayorgi%20Hill.jpg?width=1200';
+const kizKulesiImage =
+    'https://commons.wikimedia.org/wiki/Special:FilePath/K%C4%B1z%20kulesi%20istanbul.jpg?width=1200';
+const kizKulesiModel =
+    'https://cdn.mint.gg/owned-artifacts/1cde14def3cbeae053944d166f888010336255e161de4872aba3fb260aad6b29';
 
 const adalarPlaces = <IstanbulPlace>[
   IstanbulPlace(
@@ -72,5 +78,23 @@ const adalarPlaces = <IstanbulPlace>[
     heroImageUrl: ayaYorgiHillImage,
     galleryImageUrls: [ayaYorgiHillImage, ayaYorgiChurchImage],
     points: 100,
+  ),
+];
+
+const uskudarPlaces = <IstanbulPlace>[
+  IstanbulPlace(
+    id: 'kiz-kulesi',
+    name: 'Kız Kulesi',
+    area: 'Üsküdar · Salacak',
+    shortDescription: 'Boğazın üzerindeki simgesel İstanbul yapısı.',
+    description:
+        'Kız Kulesi, Üsküdar açıklarında küçük bir adacık üzerinde yer alan İstanbul simgelerinden biridir. Bu detay sayfasında fotoğraflarını inceleyip üç boyutlu modeli farklı açılardan döndürebilirsin.',
+    visitTip:
+        'Salacak sahilinden kuleyi karşıdan izlemek için gün batımına yakın saatleri deneyebilirsin.',
+    icon: Icons.account_balance_rounded,
+    heroImageUrl: kizKulesiImage,
+    galleryImageUrls: [kizKulesiImage, kizKulesiImage],
+    points: 120,
+    model3dUrl: kizKulesiModel,
   ),
 ];

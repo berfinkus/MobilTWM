@@ -1,424 +1,402 @@
 import 'package:flutter/material.dart';
 
+import '../../istanbul/domain/istanbul_place.dart';
+import '../../istanbul/presentation/istanbul_region_screen.dart';
 import '../application/game_controller.dart';
-import '../domain/city.dart';
-import 'city_selection_screen.dart';
-import 'route_journey_screen.dart';
-
-const _background = Color(0xFFFFF5E5);
-const _panel = Color(0xFFFFE7BD);
-const _panelLight = Color(0xFFFFFBF2);
-const _orange = Color(0xFFE87920);
-const _orangeDark = Color(0xFF9E4112);
-const _gold = Color(0xFFFFB532);
-const _ink = Color(0xFF3D220F);
-const _muted = Color(0xFF855D40);
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.game});
   final GameController game;
 
-  void _openCity(BuildContext context, City city) {
-    game.selectCity(city);
+  void _openRegion(
+    BuildContext context, {
+    required String title,
+    required String subtitle,
+    required List<IstanbulPlace> places,
+  }) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => RouteJourneyScreen(game: game)),
-    );
-  }
-
-  void _openRoutes(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => CitySelectionScreen(game: game)),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: game,
-      builder: (context, _) => Scaffold(
-        backgroundColor: _background,
-        body: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
-            children: [
-              _PlayerPanel(
-                points: game.points,
-                completedRoutes: game.completedRoutes,
-              ),
-              const SizedBox(height: 18),
-              _ActiveRoutePanel(
-                game: game,
-                onTap: () {
-                  if (game.hasActiveRoute && !game.isRouteComplete) {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => RouteJourneyScreen(game: game),
-                      ),
-                    );
-                  } else {
-                    _openRoutes(context);
-                  }
-                },
-              ),
-              const SizedBox(height: 22),
-              const Text(
-                'KEŞİF ÇANTASI',
-                style: TextStyle(
-                  color: _orangeDark,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.2,
-                ),
-              ),
-              const SizedBox(height: 10),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: .96,
-                ),
-                itemCount: cities.length,
-                itemBuilder: (context, index) => _CitySlot(
-                  city: cities[index],
-                  onTap: () => _openCity(context, cities[index]),
-                ),
-              ),
-              const SizedBox(height: 18),
-              _QuestPanel(completedRoutes: game.completedRoutes),
-              const SizedBox(height: 20),
-              FilledButton.icon(
-                onPressed: () => _openRoutes(context),
-                icon: const Icon(Icons.map_rounded),
-                label: const Text('TÜM ROTALARI GÖR'),
-              ),
-            ],
-          ),
+      MaterialPageRoute<void>(
+        builder: (_) => IstanbulRegionScreen(
+          game: game,
+          title: title,
+          subtitle: subtitle,
+          places: places,
         ),
       ),
     );
   }
-}
-
-class _PlayerPanel extends StatelessWidget {
-  const _PlayerPanel({required this.points, required this.completedRoutes});
-  final int points;
-  final int completedRoutes;
 
   @override
-  Widget build(BuildContext context) => _GamePanel(
-    padding: const EdgeInsets.all(14),
-    child: Row(
-      children: [
-        Container(
-          width: 54,
-          height: 54,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: _gold,
-            border: Border.all(color: _orangeDark, width: 3),
-          ),
-          alignment: Alignment.center,
-          child: const Text(
-            '01',
-            style: TextStyle(
-              color: _ink,
-              fontWeight: FontWeight.w900,
-              fontSize: 18,
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        const Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'TWM GEZGİNİ',
-                style: TextStyle(
-                  color: _ink,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              SizedBox(height: 7),
-              ClipRRect(
-                borderRadius: BorderRadius.all(Radius.circular(10)),
-                child: LinearProgressIndicator(
-                  value: .28,
-                  minHeight: 8,
-                  backgroundColor: Color(0xFFFFF7E8),
-                  color: _orange,
-                ),
-              ),
-              SizedBox(height: 4),
-              Text(
-                'Seviye 1 · İlk keşfine hazır',
-                style: TextStyle(color: _muted, fontSize: 11),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 10),
-        Column(
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: game,
+    builder: (context, _) => Scaffold(
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
           children: [
-            const Icon(Icons.monetization_on_rounded, color: _orange, size: 22),
-            Text(
-              '$points',
-              style: const TextStyle(color: _ink, fontWeight: FontWeight.w900),
+            Row(
+              children: [
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFE5C1),
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  child: const Icon(
+                    Icons.explore_rounded,
+                    color: Color(0xFFE87920),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'TWM · Travel With Me',
+                        style: TextStyle(
+                          color: Color(0xFF3D220F),
+                          fontWeight: FontWeight.w900,
+                          fontSize: 16,
+                        ),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'Keşif günlüğün',
+                        style: TextStyle(color: Color(0xFF855D40)),
+                      ),
+                    ],
+                  ),
+                ),
+                _PointsBadge(points: game.points),
+              ],
             ),
-            Text(
-              '$completedRoutes rota',
-              style: const TextStyle(color: _muted, fontSize: 10),
+            const SizedBox(height: 30),
+            const Text(
+              'İstanbul seni bekliyor',
+              style: TextStyle(
+                color: Color(0xFF3D220F),
+                fontSize: 31,
+                fontWeight: FontWeight.w900,
+                height: 1.05,
+              ),
             ),
+            const SizedBox(height: 10),
+            const Text(
+              'Bölgeleri seç, hikâyeleri keşfet ve ziyaretlerini günlüğüne ekle.',
+              style: TextStyle(
+                color: Color(0xFF855D40),
+                fontSize: 15,
+                height: 1.45,
+              ),
+            ),
+            const SizedBox(height: 24),
+            _FeatureCard(
+              key: const Key('adalar-feature'),
+              imageUrl: buyukadaPierImage,
+              onTap: () => _openRegion(
+                context,
+                title: 'Adalar',
+                subtitle:
+                    'Vapurla Büyükada’ya geç, iskele ve Aya Yorgi rotasını kendi hızında keşfet.',
+                places: adalarPlaces,
+              ),
+            ),
+            const SizedBox(height: 28),
+            Row(
+              children: [
+                const Text(
+                  'Keşif bölgeleri',
+                  style: TextStyle(
+                    color: Color(0xFF3D220F),
+                    fontSize: 21,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  '${game.visitedPlaces} yer gezildi',
+                  style: const TextStyle(
+                    color: Color(0xFFE87920),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            _RegionCard(
+              key: const Key('adalar-region'),
+              icon: Icons.directions_boat_filled_rounded,
+              title: 'Adalar',
+              subtitle: 'Büyükada · 3 keşif noktası',
+              tag: 'Vapur rotası',
+              color: const Color(0xFFEF8440),
+              onTap: () => _openRegion(
+                context,
+                title: 'Adalar',
+                subtitle:
+                    'Vapurla Büyükada’ya geç, iskele ve Aya Yorgi rotasını kendi hızında keşfet.',
+                places: adalarPlaces,
+              ),
+            ),
+            const SizedBox(height: 13),
+            _RegionCard(
+              key: const Key('uskudar-region'),
+              icon: Icons.account_balance_rounded,
+              title: 'Üsküdar',
+              subtitle: 'Kız Kulesi · 3D inceleme var',
+              tag: 'Boğaz hikâyesi',
+              color: const Color(0xFFC65B30),
+              onTap: () => _openRegion(
+                context,
+                title: 'Üsküdar',
+                subtitle:
+                    'Salacak sahilinden Boğaz’ı izle, Kız Kulesi’ni yakından tanı.',
+                places: uskudarPlaces,
+              ),
+            ),
+            const SizedBox(height: 23),
+            const _ProgressNote(),
           ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _PointsBadge extends StatelessWidget {
+  const _PointsBadge({required this.points});
+  final int points;
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+    decoration: BoxDecoration(
+      color: const Color(0xFF3D220F),
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(
+          Icons.auto_awesome_rounded,
+          color: Color(0xFFFFC65A),
+          size: 17,
+        ),
+        const SizedBox(width: 5),
+        Text(
+          '$points',
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w900,
+          ),
         ),
       ],
     ),
   );
 }
 
-class _ActiveRoutePanel extends StatelessWidget {
-  const _ActiveRoutePanel({required this.game, required this.onTap});
-  final GameController game;
+class _FeatureCard extends StatelessWidget {
+  const _FeatureCard({super.key, required this.imageUrl, required this.onTap});
+  final String imageUrl;
   final VoidCallback onTap;
-
   @override
-  Widget build(BuildContext context) {
-    final city = game.selectedCity;
-    final active = city != null && !game.isRouteComplete;
-    final title = active ? city.routeName : 'İlk maceran hazır!';
-    final detail = active
-        ? '${city.name} · ${game.completedStops}/${city.stops.length} durak tamamlandı'
-        : 'Bir şehir kutusuna dokun, karakterin rota üzerinde yürüsün.';
-    return _GamePanel(
+  Widget build(BuildContext context) => Material(
+    color: const Color(0xFFE87920),
+    borderRadius: BorderRadius.circular(27),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
       onTap: onTap,
-      padding: const EdgeInsets.all(18),
-      child: Stack(
-        children: [
-          const Positioned(
-            right: 3,
-            top: 0,
-            child: Icon(
-              Icons.person_pin_circle_rounded,
-              color: Color(0x22E87920),
-              size: 112,
+      child: SizedBox(
+        height: 260,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.network(
+              imageUrl,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) =>
+                  const ColoredBox(color: Color(0xFFE87920)),
             ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'AKTİF MACERA',
-                style: TextStyle(
-                  color: _orangeDark,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.1,
-                  fontSize: 12,
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0x007E2E08), Color(0xCC4D1D08)],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
                 ),
               ),
-              const SizedBox(height: 15),
-              Text(
-                title,
-                style: const TextStyle(
-                  color: _ink,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 26,
-                  height: 1.05,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(detail, style: const TextStyle(color: _muted, height: 1.35)),
-              const SizedBox(height: 18),
-              Row(
+            ),
+            const Positioned(
+              left: 18,
+              top: 18,
+              child: _MiniLabel(label: 'BUGÜNKÜ ÖNERİ'),
+            ),
+            const Positioned(
+              left: 20,
+              right: 20,
+              bottom: 20,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const _RouteBadge(icon: Icons.directions_walk_rounded),
-                  const Expanded(
-                    child: Divider(
-                      color: Color(0xFFEFB675),
-                      indent: 7,
-                      endIndent: 7,
+                  Text(
+                    "Büyükada'da bir gün",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 27,
+                      fontWeight: FontWeight.w900,
                     ),
                   ),
-                  const _RouteBadge(icon: Icons.directions_boat_rounded),
-                  const Expanded(
-                    child: Divider(
-                      color: Color(0xFFEFB675),
-                      indent: 7,
-                      endIndent: 7,
-                    ),
+                  SizedBox(height: 6),
+                  Text(
+                    'Vapur, iskele, manzara ve Aya Yorgi tepesi.',
+                    style: TextStyle(color: Color(0xFFFFE7C7), height: 1.3),
                   ),
-                  _RouteBadge(
-                    icon: active
-                        ? Icons.navigation_rounded
-                        : Icons.lock_open_rounded,
+                  SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Icon(Icons.arrow_forward_rounded, color: Colors.white),
+                      SizedBox(width: 6),
+                      Text(
+                        'Adalar’ı keşfet',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
-              const Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  'DOKUN VE OYNA  →',
-                  style: TextStyle(
-                    color: _orangeDark,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 11,
-                    letterSpacing: .7,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
-    );
-  }
+    ),
+  );
 }
 
-class _RouteBadge extends StatelessWidget {
-  const _RouteBadge({required this.icon});
-  final IconData icon;
+class _MiniLabel extends StatelessWidget {
+  const _MiniLabel({required this.label});
+  final String label;
   @override
   Widget build(BuildContext context) => Container(
-    width: 37,
-    height: 37,
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
     decoration: BoxDecoration(
-      color: _panelLight,
-      border: Border.all(color: _orange, width: 1.7),
-      shape: BoxShape.circle,
+      color: Colors.white.withValues(alpha: .9),
+      borderRadius: BorderRadius.circular(30),
     ),
-    child: Icon(icon, color: _orangeDark, size: 19),
+    child: Text(
+      label,
+      style: const TextStyle(
+        color: Color(0xFF9E4112),
+        fontSize: 10,
+        fontWeight: FontWeight.w900,
+        letterSpacing: .7,
+      ),
+    ),
   );
 }
 
-class _CitySlot extends StatelessWidget {
-  const _CitySlot({required this.city, required this.onTap});
-  final City city;
+class _RegionCard extends StatelessWidget {
+  const _RegionCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.tag,
+    required this.color,
+    required this.onTap,
+  });
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final String tag;
+  final Color color;
   final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => _GamePanel(
-    onTap: onTap,
-    padding: const EdgeInsets.all(12),
-    child: Stack(
-      children: [
-        Positioned(
-          right: -9,
-          top: -8,
-          child: Icon(city.icon, color: const Color(0x22E87920), size: 89),
-        ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: city.cardColor,
-                borderRadius: BorderRadius.circular(11),
-                border: Border.all(color: _orange, width: 1.5),
-              ),
-              child: Icon(city.icon, color: _ink, size: 23),
-            ),
-            const Spacer(),
-            Text(
-              city.name,
-              style: const TextStyle(
-                color: _ink,
-                fontWeight: FontWeight.w900,
-                fontSize: 17,
-              ),
-            ),
-            const SizedBox(height: 3),
-            const Text(
-              '3 DURAK · OYNA',
-              style: TextStyle(
-                color: _muted,
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ],
-        ),
-      ],
-    ),
-  );
-}
-
-class _QuestPanel extends StatelessWidget {
-  const _QuestPanel({required this.completedRoutes});
-  final int completedRoutes;
-  @override
-  Widget build(BuildContext context) => _GamePanel(
-    padding: const EdgeInsets.all(15),
-    child: Row(
-      children: [
-        const Icon(Icons.workspace_premium_rounded, color: _orange, size: 34),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'GÜNLÜK GÖREV',
-                style: TextStyle(
-                  color: _orangeDark,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 11,
-                  letterSpacing: .8,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                completedRoutes == 0
-                    ? 'Bir rota tamamla ve ilk rozetini kazan.'
-                    : 'Yeni bir rota seçerek gezginliğini sürdür.',
-                style: const TextStyle(color: _ink, height: 1.35),
-              ),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-class _GamePanel extends StatelessWidget {
-  const _GamePanel({required this.child, required this.padding, this.onTap});
-  final Widget child;
-  final EdgeInsetsGeometry padding;
-  final VoidCallback? onTap;
-
   @override
   Widget build(BuildContext context) => Material(
-    color: _panel,
-    borderRadius: BorderRadius.circular(19),
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(21),
     child: InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(19),
+      borderRadius: BorderRadius.circular(21),
       child: Ink(
-        padding: padding,
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(19),
-          border: Border.all(color: _orange, width: 2),
-          gradient: const LinearGradient(
-            colors: [_panelLight, _panel],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x33803A0A),
-              blurRadius: 10,
-              offset: Offset(0, 5),
+          borderRadius: BorderRadius.circular(21),
+          border: Border.all(color: const Color(0xFFF1D0A6)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 53,
+              height: 53,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: .14),
+                borderRadius: BorderRadius.circular(17),
+              ),
+              child: Icon(icon, color: color),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      color: Color(0xFF3D220F),
+                      fontWeight: FontWeight.w900,
+                      fontSize: 18,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      color: Color(0xFF855D40),
+                      fontSize: 13,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  _MiniLabel(label: tag),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.arrow_forward_ios_rounded,
+              color: Color(0xFFE87920),
+              size: 17,
             ),
           ],
         ),
-        child: child,
       ),
+    ),
+  );
+}
+
+class _ProgressNote extends StatelessWidget {
+  const _ProgressNote();
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: const Color(0xFFFFE8BF),
+      borderRadius: BorderRadius.circular(18),
+    ),
+    child: const Row(
+      children: [
+        Icon(Icons.workspace_premium_rounded, color: Color(0xFFE87920)),
+        SizedBox(width: 11),
+        Expanded(
+          child: Text(
+            'Her ziyaret puan kazandırır. Yeni İstanbul bölgeleri yakında açılacak.',
+            style: TextStyle(color: Color(0xFF67401F), height: 1.35),
+          ),
+        ),
+      ],
     ),
   );
 }

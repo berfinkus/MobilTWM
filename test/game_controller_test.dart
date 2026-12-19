@@ -15,4 +15,14 @@ void main() {
     expect(game.completedRoutes, 1);
     expect(game.isRouteComplete, isTrue);
   });
+
+  test('aynı yer ikinci kez ziyaret edilince puan tekrar eklenmez', () {
+    final game = GameController();
+
+    game.visitPlace('buyukada-iskele', 60);
+    game.visitPlace('buyukada-iskele', 60);
+
+    expect(game.points, 60);
+    expect(game.visitedPlaces, 1);
+  });
 }
