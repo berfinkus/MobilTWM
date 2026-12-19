@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppTheme {
-  static const primary = Color(0xFFC84A31);
-  static const surface = Color(0xFFFFF8F1);
-  static const ink = Color(0xFF2E2522);
+  static const primary = Color(0xFFE8922F);
+  static const surface = Color(0xFF211007);
+  static const ink = Color(0xFFFFF5E8);
 
   static ThemeData get lightTheme {
     return ThemeData(
@@ -13,6 +13,7 @@ abstract final class AppTheme {
         primary: primary,
         surface: surface,
         onSurface: ink,
+        brightness: Brightness.dark,
       ),
       scaffoldBackgroundColor: surface,
       appBarTheme: const AppBarTheme(
@@ -24,7 +25,7 @@ abstract final class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: primary,
-          foregroundColor: Colors.white,
+          foregroundColor: const Color(0xFF321604),
           minimumSize: const Size.fromHeight(56),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
