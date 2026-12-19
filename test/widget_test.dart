@@ -28,4 +28,5 @@ void main() {
     expect(find.text('Büyükada günübirlik keşif'), findsOneWidget);
     expect(find.text('GEZGİN HARİTASI'), findsOneWidget);
   });
+
 }
