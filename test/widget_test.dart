@@ -5,7 +5,7 @@ void main() {
   testWidgets('TWM kule savunma ekranı açılır', (WidgetTester tester) async {
     await tester.pumpWidget(const TwmApp());
 
-    expect(find.text('TWM'), findsOneWidget);
+    expect(find.text('TWM SAVAŞ HARİTASI'), findsOneWidget);
     expect(find.text('Kız Kulesi'), findsOneWidget);
   });
 }

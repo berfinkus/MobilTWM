@@ -7,113 +7,84 @@ import '../domain/entities/enemy.dart';
 import '../domain/entities/game_state.dart';
 import 'game_cubit.dart';
 
+/// Kart destesi ve arena düzeniyle TWM'nin ilk savaş ekranı.
 class TowerDefenseGameScreen extends StatelessWidget {
   const TowerDefenseGameScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => GameCubit(),
-      child: const _TowerDefenseView(),
-    );
-  }
+  Widget build(BuildContext context) =>
+      BlocProvider(create: (_) => GameCubit(), child: const _GameView());
 }
 
-class _TowerDefenseView extends StatefulWidget {
-  const _TowerDefenseView();
+class _GameView extends StatefulWidget {
+  const _GameView();
 
   @override
-  State<_TowerDefenseView> createState() => _TowerDefenseViewState();
+  State<_GameView> createState() => _GameViewState();
 }
 
-class _TowerDefenseViewState extends State<_TowerDefenseView> {
+class _GameViewState extends State<_GameView> {
   TowerType _selectedTower = TowerType.nazarBoncugu;
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: BlocBuilder<GameCubit, GameState>(
-          builder: (context, state) {
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
-              children: [
-                _Header(level: state.level, points: state.travelPoints),
-                const SizedBox(height: 16),
-                _MonumentCard(state: state),
-                const SizedBox(height: 14),
-                _Battlefield(
-                  state: state,
-                  selectedTower: _selectedTower,
-                  onPlace: (position) {
-                    context.read<GameCubit>().placeTower(
-                      _selectedTower,
-                      position,
-                    );
-                  },
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: const Color(0xFF1D3157),
+    body: SafeArea(
+      child: BlocBuilder<GameCubit, GameState>(
+        builder: (context, state) => Column(
+          children: [
+            _TopHud(level: state.level, points: state.travelPoints),
+            Expanded(
+              child: _Arena(
+                state: state,
+                selectedTower: _selectedTower,
+                onPlace: (position) => context.read<GameCubit>().placeTower(
+                  _selectedTower,
+                  position,
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  state.message,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Color(0xFF624A38),
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                _TowerShop(
-                  selected: _selectedTower,
-                  onChanged: (type) => setState(() => _selectedTower = type),
-                ),
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  onPressed: state.isWaveActive || state.isDefeated
-                      ? null
-                      : () => context.read<GameCubit>().startWave(),
-                  icon: const Icon(Icons.play_arrow_rounded),
-                  label: Text(
-                    state.wave == 0
-                        ? '1. DALGAYI BAŞLAT'
-                        : '${state.wave + 1}. DALGAYI BAŞLAT',
-                  ),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFFC83E3B),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  onPressed: () => _chooseLevel(context),
-                  icon: const Icon(Icons.map_rounded),
-                  label: const Text('TÜRKİYE HARİTASINA DÖN'),
-                ),
-              ],
-            );
-          },
+              ),
+            ),
+            _BattleMessage(message: state.message),
+            _CardDeck(
+              selected: _selectedTower,
+              points: state.travelPoints,
+              onChanged: (tower) => setState(() => _selectedTower = tower),
+            ),
+            _BattleControls(
+              state: state,
+              onStart: context.read<GameCubit>().startWave,
+              onMap: () => _chooseLevel(context),
+            ),
+          ],
         ),
       ),
-    );
-  }
+    ),
+  );
 
   Future<void> _chooseLevel(BuildContext context) async {
     final chosen = await showModalBottomSheet<CityLevel>(
       context: context,
+      backgroundColor: const Color(0xFFF4E4C1),
       showDragHandle: true,
       builder: (sheetContext) => ListView(
         shrinkWrap: true,
         children: [
           const ListTile(
-            title: Text('Şehir seç'),
-            subtitle: Text('Her şehirde farklı bir ana yapıyı koru.'),
+            title: Text(
+              'TÜRKİYE HARİTASI',
+              style: TextStyle(fontWeight: FontWeight.w900),
+            ),
+            subtitle: Text('Koruyacağın şehri ve tarihi yapıyı seç.'),
           ),
           ...playableLevels.map(
             (level) => ListTile(
-              leading: const Icon(
-                Icons.location_on_rounded,
-                color: Color(0xFF008B9B),
+              leading: _RoundIcon(
+                icon: Icons.location_on_rounded,
+                color: _cityColor(level),
               ),
               title: Text('${level.chapter}. ${level.cityName}'),
               subtitle: Text(level.monument.name),
+              trailing: const Icon(Icons.play_arrow_rounded),
               onTap: () => Navigator.pop(sheetContext, level),
             ),
           ),
@@ -126,65 +97,309 @@ class _TowerDefenseViewState extends State<_TowerDefenseView> {
   }
 }
 
-class _Header extends StatelessWidget {
-  const _Header({required this.level, required this.points});
-
+class _TopHud extends StatelessWidget {
+  const _TopHud({required this.level, required this.points});
   final CityLevel level;
   final int points;
 
   @override
-  Widget build(BuildContext context) {
-    return Row(
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(colors: [Color(0xFF263F75), Color(0xFF15294E)]),
+      border: Border(bottom: BorderSide(color: Color(0xFFF5B700), width: 2)),
+    ),
+    child: Row(
       children: [
-        const Icon(Icons.explore_rounded, color: Color(0xFF008B9B), size: 31),
-        const SizedBox(width: 8),
+        Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: const Color(0xFF008B9B),
+            shape: BoxShape.circle,
+            border: Border.all(color: const Color(0xFFF4E4C1), width: 2),
+          ),
+          child: const Icon(Icons.explore_rounded, color: Colors.white),
+        ),
+        const SizedBox(width: 10),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'TWM',
+                'TWM SAVAŞ HARİTASI',
                 style: TextStyle(
-                  color: Color(0xFF3D2B1F),
-                  fontSize: 21,
+                  color: Color(0xFFFFEBC9),
                   fontWeight: FontWeight.w900,
+                  fontSize: 12,
+                  letterSpacing: .7,
                 ),
               ),
               Text(
                 '${level.chapter}. Bölüm · ${level.cityName}',
                 style: const TextStyle(
-                  color: Color(0xFF735C48),
-                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
                 ),
               ),
             ],
           ),
         ),
-        _PointBadge(points: points),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFFFFDA54), Color(0xFFF09B12)],
+            ),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFF3D2B1F), width: 2),
+            boxShadow: const [
+              BoxShadow(color: Color(0xCC071329), offset: Offset(0, 3)),
+            ],
+          ),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.stars_rounded,
+                color: Color(0xFF3D2B1F),
+                size: 18,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                '$points',
+                style: const TextStyle(
+                  color: Color(0xFF3D2B1F),
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ],
+          ),
+        ),
       ],
-    );
-  }
+    ),
+  );
 }
 
-class _PointBadge extends StatelessWidget {
-  const _PointBadge({required this.points});
-
-  final int points;
+class _Arena extends StatelessWidget {
+  const _Arena({
+    required this.state,
+    required this.selectedTower,
+    required this.onPlace,
+  });
+  final GameState state;
+  final TowerType selectedTower;
+  final ValueChanged<double> onPlace;
 
   @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+    clipBehavior: Clip.antiAlias,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: const Color(0xFF0F1F38), width: 3),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x99000000),
+          blurRadius: 8,
+          offset: Offset(0, 4),
+        ),
+      ],
+    ),
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        double xFor(double value) =>
+            (value.clamp(0, 100) / 100) * (width - 44) + 9;
+        const spots = [18.0, 39.0, 60.0, 81.0];
+        return Stack(
+          children: [
+            const Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Color(0xFF77C86C), Color(0xFF349B67)],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                  ),
+                ),
+              ),
+            ),
+            const Positioned(left: 0, right: 0, top: 126, child: _River()),
+            const Positioned(left: 0, right: 0, top: 194, child: _River()),
+            Positioned(left: width / 2 - 37, top: 110, child: const _Bridge()),
+            Positioned(left: width / 2 - 37, top: 178, child: const _Bridge()),
+            const Positioned(
+              left: 10,
+              top: 16,
+              child: _Base(
+                icon: Icons.dangerous_rounded,
+                label: 'İSTİLACI KAMPI',
+                color: Color(0xFFC83E3B),
+              ),
+            ),
+            Positioned(
+              right: 10,
+              bottom: 17,
+              child: _Base(
+                icon: Icons.account_balance_rounded,
+                label: state.level.monument.name,
+                color: const Color(0xFF008B9B),
+              ),
+            ),
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: 80,
+              child: _HealthStrip(state: state),
+            ),
+            for (final spot in spots)
+              Positioned(
+                left: xFor(spot) - 25,
+                bottom: 105,
+                child: _BuildSpot(
+                  active: state.towers.any(
+                    (tower) => (tower.position - spot).abs() < 1,
+                  ),
+                  type: selectedTower,
+                  onTap: () => onPlace(spot),
+                ),
+              ),
+            for (final tower in state.towers)
+              Positioned(
+                left: xFor(tower.position) - 22,
+                bottom: 102,
+                child: _TowerPawn(type: tower.type, level: tower.level),
+              ),
+            for (final enemy in state.enemies.where(
+              (enemy) => enemy.position >= 0,
+            ))
+              Positioned(
+                left: xFor(enemy.position) - 18,
+                top: enemy.position < 52 ? 87 : 154,
+                child: _EnemyPawn(enemy: enemy),
+              ),
+            const Positioned(left: 14, bottom: 14, child: _ArenaTip()),
+          ],
+        );
+      },
+    ),
+  );
+}
+
+class _River extends StatelessWidget {
+  const _River();
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 54,
+    color: const Color(0xFF2A9FE0),
+    child: const Center(
+      child: Text(
+        '≈  ≈  ≈  ≈  ≈  ≈',
+        style: TextStyle(
+          color: Color(0x99D9F7FF),
+          fontWeight: FontWeight.w900,
+          fontSize: 16,
+        ),
+      ),
+    ),
+  );
+}
+
+class _Bridge extends StatelessWidget {
+  const _Bridge();
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 74,
+    height: 34,
+    decoration: BoxDecoration(
+      color: const Color(0xFFC9934F),
+      border: Border.all(color: const Color(0xFF55351D), width: 2),
+      borderRadius: BorderRadius.circular(7),
+    ),
+    alignment: Alignment.center,
+    child: const Icon(
+      Icons.horizontal_rule_rounded,
+      color: Color(0xFFF8D487),
+      size: 30,
+    ),
+  );
+}
+
+class _Base extends StatelessWidget {
+  const _Base({required this.icon, required this.label, required this.color});
+  final IconData icon;
+  final String label;
+  final Color color;
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: 52,
+        height: 52,
+        decoration: BoxDecoration(
+          color: color,
+          border: Border.all(color: const Color(0xFF17233C), width: 3),
+          borderRadius: BorderRadius.circular(14),
+          boxShadow: const [
+            BoxShadow(color: Color(0x66000000), offset: Offset(0, 3)),
+          ],
+        ),
+        child: Icon(icon, color: Colors.white, size: 30),
+      ),
+      const SizedBox(height: 3),
+      SizedBox(
+        width: 90,
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: Color(0xFF173136),
+            fontWeight: FontWeight.w900,
+            fontSize: 9,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+class _HealthStrip extends StatelessWidget {
+  const _HealthStrip({required this.state});
+  final GameState state;
+  @override
   Widget build(BuildContext context) {
+    final health = state.monumentHealth / state.level.monument.maxHealth;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-      decoration: _panelDecoration(const Color(0xFFF5B700)),
+      padding: const EdgeInsets.all(7),
+      decoration: BoxDecoration(
+        color: const Color(0xDD10243D),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: const Color(0xFFDAE8FF)),
+      ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.stars_rounded, size: 18, color: Color(0xFF3D2B1F)),
-          const SizedBox(width: 5),
+          const Icon(Icons.shield_rounded, color: Color(0xFF73C8FF), size: 16),
+          const SizedBox(width: 6),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(9),
+              child: LinearProgressIndicator(
+                value: health,
+                minHeight: 9,
+                backgroundColor: const Color(0xFF59303A),
+                color: const Color(0xFF39D084),
+              ),
+            ),
+          ),
+          const SizedBox(width: 7),
           Text(
-            '$points SP',
+            '${state.monumentHealth}',
             style: const TextStyle(
-              color: Color(0xFF3D2B1F),
+              color: Colors.white,
               fontWeight: FontWeight.w900,
             ),
           ),
@@ -194,56 +409,247 @@ class _PointBadge extends StatelessWidget {
   }
 }
 
-class _MonumentCard extends StatelessWidget {
-  const _MonumentCard({required this.state});
+class _BuildSpot extends StatelessWidget {
+  const _BuildSpot({
+    required this.active,
+    required this.type,
+    required this.onTap,
+  });
+  final bool active;
+  final TowerType type;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: active ? null : onTap,
+    child: Container(
+      width: 53,
+      height: 53,
+      decoration: BoxDecoration(
+        color: active ? Colors.transparent : const Color(0xCCFFF2C8),
+        shape: BoxShape.circle,
+        border: Border.all(color: const Color(0xFF5A351E), width: 3),
+        boxShadow: const [
+          BoxShadow(color: Color(0x55000000), offset: Offset(0, 3)),
+        ],
+      ),
+      child: active
+          ? null
+          : Icon(_towerIcon(type), color: _towerColor(type), size: 25),
+    ),
+  );
+}
 
-  final GameState state;
-
+class _TowerPawn extends StatelessWidget {
+  const _TowerPawn({required this.type, required this.level});
+  final TowerType type;
+  final int level;
   @override
   Widget build(BuildContext context) {
-    final health = state.monumentHealth / state.level.monument.maxHealth;
-    return Container(
-      padding: const EdgeInsets.all(15),
-      decoration: _panelDecoration(Colors.white),
-      child: Row(
-        children: [
-          const Icon(
-            Icons.account_balance_rounded,
-            size: 39,
-            color: Color(0xFF008B9B),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 45,
+          height: 45,
+          decoration: BoxDecoration(
+            color: _towerColor(type),
+            shape: BoxShape.circle,
+            border: Border.all(color: const Color(0xFF19253A), width: 3),
+            boxShadow: const [
+              BoxShadow(color: Color(0x66000000), offset: Offset(0, 3)),
+            ],
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  state.level.monument.name,
-                  style: const TextStyle(
-                    color: Color(0xFF3D2B1F),
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
+          child: Icon(_towerIcon(type), color: Colors.white, size: 25),
+        ),
+        Text(
+          '★' * level,
+          style: const TextStyle(color: Color(0xFFF5B700), fontSize: 12),
+        ),
+      ],
+    );
+  }
+}
+
+class _EnemyPawn extends StatelessWidget {
+  const _EnemyPawn({required this.enemy});
+  final Enemy enemy;
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: 35,
+        height: 35,
+        decoration: BoxDecoration(
+          color: const Color(0xFF8A3340),
+          shape: BoxShape.circle,
+          border: Border.all(color: const Color(0xFF351D25), width: 2),
+        ),
+        child: Icon(_enemyIcon(enemy.type), color: Colors.white, size: 20),
+      ),
+      const SizedBox(height: 2),
+      SizedBox(
+        width: 32,
+        child: LinearProgressIndicator(
+          value: enemy.health / enemy.maxHealth,
+          minHeight: 4,
+          color: const Color(0xFFFFD45A),
+          backgroundColor: const Color(0xFF5A1A24),
+        ),
+      ),
+    ],
+  );
+}
+
+class _ArenaTip extends StatelessWidget {
+  const _ArenaTip();
+  @override
+  Widget build(BuildContext context) => const Text(
+    'Kartı seç → boş savunma alanına dokun',
+    style: TextStyle(
+      color: Color(0xFF173136),
+      fontWeight: FontWeight.w900,
+      fontSize: 10,
+    ),
+  );
+}
+
+class _BattleMessage extends StatelessWidget {
+  const _BattleMessage({required this.message});
+  final String message;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+    color: const Color(0xFF122543),
+    child: Text(
+      message,
+      textAlign: TextAlign.center,
+      style: const TextStyle(
+        color: Color(0xFFFFEBC9),
+        fontSize: 12,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+  );
+}
+
+class _CardDeck extends StatelessWidget {
+  const _CardDeck({
+    required this.selected,
+    required this.points,
+    required this.onChanged,
+  });
+  final TowerType selected;
+  final int points;
+  final ValueChanged<TowerType> onChanged;
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: const Color(0xFF243960),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'SAVUNMA KARTLARI',
+            style: TextStyle(
+              color: Color(0xFFFFEBC9),
+              fontSize: 11,
+              fontWeight: FontWeight.w900,
+              letterSpacing: .8,
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 105,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: TowerType.values.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 9),
+              itemBuilder: (context, index) {
+                final type = TowerType.values[index];
+                final item = towerBlueprints[type]!;
+                final isSelected = type == selected;
+                final affordable = points >= item.cost;
+                return GestureDetector(
+                  onTap: () => onChanged(type),
+                  child: Opacity(
+                    opacity: affordable ? 1 : .55,
+                    child: Container(
+                      width: 92,
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: isSelected
+                              ? [
+                                  _towerColor(type),
+                                  _towerColor(type).withValues(alpha: .72),
+                                ]
+                              : const [Color(0xFFF7E7C5), Color(0xFFD8C19A)],
+                        ),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: isSelected
+                              ? const Color(0xFFFFD85C)
+                              : const Color(0xFF132138),
+                          width: isSelected ? 3 : 2,
+                        ),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x77000000),
+                            offset: Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            _towerIcon(type),
+                            color: isSelected
+                                ? Colors.white
+                                : _towerColor(type),
+                            size: 28,
+                          ),
+                          const Spacer(),
+                          Text(
+                            item.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: isSelected
+                                  ? Colors.white
+                                  : const Color(0xFF302118),
+                              fontWeight: FontWeight.w900,
+                              fontSize: 11,
+                            ),
+                          ),
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.stars_rounded,
+                                size: 13,
+                                color: Color(0xFFF5B700),
+                              ),
+                              Text(
+                                '${item.cost}',
+                                style: TextStyle(
+                                  color: isSelected
+                                      ? const Color(0xFFFFE39B)
+                                      : const Color(0xFF7A4B18),
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 7),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: LinearProgressIndicator(
-                    value: health,
-                    minHeight: 11,
-                    backgroundColor: const Color(0xFFF5D8D0),
-                    color: const Color(0xFFC83E3B),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Ana yapı canı: ${state.monumentHealth}',
-                  style: const TextStyle(
-                    color: Color(0xFF735C48),
-                    fontSize: 12,
-                  ),
-                ),
-              ],
+                );
+              },
             ),
           ),
         ],
@@ -252,296 +658,76 @@ class _MonumentCard extends StatelessWidget {
   }
 }
 
-class _Battlefield extends StatelessWidget {
-  const _Battlefield({
+class _BattleControls extends StatelessWidget {
+  const _BattleControls({
     required this.state,
-    required this.selectedTower,
-    required this.onPlace,
+    required this.onStart,
+    required this.onMap,
   });
-
   final GameState state;
-  final TowerType selectedTower;
-  final ValueChanged<double> onPlace;
-
+  final VoidCallback onStart;
+  final VoidCallback onMap;
   @override
-  Widget build(BuildContext context) {
-    const spots = [18.0, 39.0, 60.0, 81.0];
-    return Container(
-      height: 235,
-      decoration: _panelDecoration(const Color(0xFFE8D4A8)),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth;
-          double xFor(double position) =>
-              (position.clamp(0, 100) / 100) * (width - 34) + 5;
-          return Stack(
-            children: [
-              const Positioned(
-                left: 18,
-                top: 20,
-                child: Text(
-                  'İLERLEYEN YOL',
-                  style: TextStyle(
-                    color: Color(0xFF725334),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1,
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 18,
-                right: 18,
-                top: 112,
-                child: Container(
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFCEB17E),
-                    border: Border.all(
-                      color: const Color(0xFF3D2B1F),
-                      width: 2,
-                    ),
-                    borderRadius: BorderRadius.circular(25),
-                  ),
-                ),
-              ),
-              for (final spot in spots)
-                Positioned(
-                  left: xFor(spot) - 25,
-                  bottom: 15,
-                  child: _BuildSpot(
-                    active: state.towers.any(
-                      (tower) => (tower.position - spot).abs() < 1,
-                    ),
-                    selected: selectedTower,
-                    onTap: () => onPlace(spot),
-                  ),
-                ),
-              for (final tower in state.towers)
-                Positioned(
-                  left: xFor(tower.position) - 19,
-                  top: 145,
-                  child: _TowerToken(type: tower.type, level: tower.level),
-                ),
-              for (final enemy in state.enemies.where(
-                (enemy) => enemy.position >= 0,
-              ))
-                Positioned(
-                  left: xFor(enemy.position) - 16,
-                  top: 86,
-                  child: _EnemyToken(enemy: enemy),
-                ),
-              const Positioned(
-                right: 14,
-                top: 70,
-                child: Icon(
-                  Icons.account_balance_rounded,
-                  color: Color(0xFF008B9B),
-                  size: 48,
-                ),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _BuildSpot extends StatelessWidget {
-  const _BuildSpot({
-    required this.active,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final bool active;
-  final TowerType selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: active ? null : onTap,
-      child: Container(
-        width: 52,
-        height: 52,
-        decoration: BoxDecoration(
-          color: active ? Colors.transparent : const Color(0x99FFF9E9),
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: active ? Colors.transparent : const Color(0xFF3D2B1F),
-            width: 2,
+  Widget build(BuildContext context) => Container(
+    color: const Color(0xFF1B2E52),
+    padding: const EdgeInsets.fromLTRB(12, 2, 12, 14),
+    child: Row(
+      children: [
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: onMap,
+            icon: const Icon(Icons.map_rounded),
+            label: const Text('HARİTA'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: const Color(0xFFFFEBC9),
+              side: const BorderSide(color: Color(0xFF91A9D0)),
+            ),
           ),
         ),
-        child: active
-            ? null
-            : Icon(
-                _towerIcon(selected),
-                color: const Color(0xFF3D2B1F),
-                size: 20,
+        const SizedBox(width: 10),
+        Expanded(
+          flex: 2,
+          child: FilledButton.icon(
+            onPressed: state.isWaveActive || state.isDefeated ? null : onStart,
+            icon: const Icon(Icons.play_arrow_rounded),
+            label: Text(
+              state.wave == 0 ? 'DALGAYI BAŞLAT' : '${state.wave + 1}. DALGA',
+            ),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFC83E3B),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
               ),
-      ),
-    );
-  }
-}
-
-class _TowerToken extends StatelessWidget {
-  const _TowerToken({required this.type, required this.level});
-
-  final TowerType type;
-  final int level;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            color: _towerColor(type),
-            border: Border.all(color: const Color(0xFF3D2B1F), width: 2),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(_towerIcon(type), color: Colors.white, size: 20),
-        ),
-        Text(
-          '★' * level,
-          style: const TextStyle(color: Color(0xFFF5B700), fontSize: 10),
-        ),
-      ],
-    );
-  }
-}
-
-class _EnemyToken extends StatelessWidget {
-  const _EnemyToken({required this.enemy});
-
-  final Enemy enemy;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(_enemyIcon(enemy.type), color: const Color(0xFF3D2B1F), size: 29),
-        SizedBox(
-          width: 26,
-          child: LinearProgressIndicator(
-            value: enemy.health / enemy.maxHealth,
-            minHeight: 4,
-            color: const Color(0xFFC83E3B),
-            backgroundColor: Colors.white,
+              side: const BorderSide(color: Color(0xFF6D1E26), width: 2),
+              elevation: 4,
+            ),
           ),
         ),
       ],
-    );
-  }
-}
-
-class _TowerShop extends StatelessWidget {
-  const _TowerShop({required this.selected, required this.onChanged});
-
-  final TowerType selected;
-  final ValueChanged<TowerType> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'SAVUNMA BİRİMLERİ',
-          style: TextStyle(
-            color: Color(0xFF3D2B1F),
-            fontWeight: FontWeight.w900,
-            letterSpacing: .8,
-          ),
-        ),
-        const SizedBox(height: 10),
-        SizedBox(
-          height: 96,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: TowerType.values.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 9),
-            itemBuilder: (context, index) {
-              final type = TowerType.values[index];
-              final item = towerBlueprints[type]!;
-              final selectedItem = type == selected;
-              return GestureDetector(
-                onTap: () => onChanged(type),
-                child: Container(
-                  width: 116,
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: selectedItem
-                        ? const Color(0xFF008B9B)
-                        : Colors.white,
-                    borderRadius: BorderRadius.circular(15),
-                    border: Border.all(
-                      color: const Color(0xFF3D2B1F),
-                      width: 2,
-                    ),
-                    boxShadow: const [
-                      BoxShadow(color: Color(0x553D2B1F), offset: Offset(0, 3)),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        _towerIcon(type),
-                        color: selectedItem ? Colors.white : _towerColor(type),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        item.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: selectedItem
-                              ? Colors.white
-                              : const Color(0xFF3D2B1F),
-                          fontWeight: FontWeight.w900,
-                          fontSize: 11,
-                        ),
-                      ),
-                      Text(
-                        '${item.cost} SP',
-                        style: TextStyle(
-                          color: selectedItem
-                              ? const Color(0xFFFFE29A)
-                              : const Color(0xFF8A5A20),
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-BoxDecoration _panelDecoration(Color color) {
-  return BoxDecoration(
-    color: color,
-    borderRadius: BorderRadius.circular(18),
-    border: Border.all(color: const Color(0xFF3D2B1F), width: 2.5),
-    boxShadow: const [
-      BoxShadow(color: Color(0x663D2B1F), offset: Offset(0, 4)),
-    ],
+    ),
   );
 }
 
+class _RoundIcon extends StatelessWidget {
+  const _RoundIcon({required this.icon, required this.color});
+  final IconData icon;
+  final Color color;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 38,
+    height: 38,
+    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    child: Icon(icon, color: Colors.white),
+  );
+}
+
+Color _cityColor(CityLevel level) => switch (level.chapter) {
+  1 => const Color(0xFF008B9B),
+  2 => const Color(0xFFE58A35),
+  3 => const Color(0xFF8B58B7),
+  _ => const Color(0xFFC83E3B),
+};
 IconData _towerIcon(TowerType type) => switch (type) {
   TowerType.nazarBoncugu => Icons.visibility_rounded,
   TowerType.semaver => Icons.coffee_rounded,
@@ -549,7 +735,6 @@ IconData _towerIcon(TowerType type) => switch (type) {
   TowerType.yeniceriOkcusu => Icons.architecture_rounded,
   TowerType.sahiTopu => Icons.gps_fixed_rounded,
 };
-
 Color _towerColor(TowerType type) => switch (type) {
   TowerType.nazarBoncugu => const Color(0xFF008B9B),
   TowerType.semaver => const Color(0xFFD97724),
@@ -557,7 +742,6 @@ Color _towerColor(TowerType type) => switch (type) {
   TowerType.yeniceriOkcusu => const Color(0xFF4E7D77),
   TowerType.sahiTopu => const Color(0xFF5B4636),
 };
-
 IconData _enemyIcon(EnemyType type) => switch (type) {
   EnemyType.eserHirsizi => Icons.person_search_rounded,
   EnemyType.betonlasmaGolemi => Icons.apartment_rounded,
