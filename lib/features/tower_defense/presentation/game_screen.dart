@@ -505,31 +505,45 @@ class _EnemyPawn extends StatelessWidget {
   const _EnemyPawn({required this.enemy});
   final Enemy enemy;
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Container(
-        width: 35,
-        height: 35,
-        decoration: BoxDecoration(
-          color: const Color(0xFF8A3340),
-          shape: BoxShape.circle,
-          border: Border.all(color: const Color(0xFF351D25), width: 2),
+  Widget build(BuildContext context) {
+    final assetPath = _enemyAsset(enemy.type);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          width: 46,
+          height: 46,
+          child: assetPath != null
+              ? Image.asset(assetPath, fit: BoxFit.contain)
+              : Container(
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF8A3340),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: const Color(0xFF351D25),
+                      width: 2,
+                    ),
+                  ),
+                  child: Icon(
+                    _enemyIcon(enemy.type),
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
         ),
-        child: Icon(_enemyIcon(enemy.type), color: Colors.white, size: 20),
-      ),
-      const SizedBox(height: 2),
-      SizedBox(
-        width: 32,
-        child: LinearProgressIndicator(
-          value: enemy.health / enemy.maxHealth,
-          minHeight: 4,
-          color: const Color(0xFFFFD45A),
-          backgroundColor: const Color(0xFF5A1A24),
+        const SizedBox(height: 2),
+        SizedBox(
+          width: 32,
+          child: LinearProgressIndicator(
+            value: enemy.health / enemy.maxHealth,
+            minHeight: 4,
+            color: const Color(0xFFFFD45A),
+            backgroundColor: const Color(0xFF5A1A24),
+          ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }
 
 class _ArenaTip extends StatelessWidget {
@@ -795,4 +809,10 @@ IconData _enemyIcon(EnemyType type) => switch (type) {
   EnemyType.eserHirsizi => Icons.person_search_rounded,
   EnemyType.betonlasmaGolemi => Icons.apartment_rounded,
   EnemyType.kacakKazici => Icons.construction_rounded,
+};
+
+String? _enemyAsset(EnemyType type) => switch (type) {
+  EnemyType.eserHirsizi => 'assets/images/eser_hirsizi_3d.png',
+  EnemyType.betonlasmaGolemi => 'assets/images/betonlasma_golemi_3d.png',
+  EnemyType.kacakKazici => null,
 };
