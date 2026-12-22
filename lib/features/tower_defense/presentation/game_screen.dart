@@ -245,6 +245,7 @@ class _Arena extends StatelessWidget {
                 icon: Icons.account_balance_rounded,
                 label: state.level.monument.name,
                 color: const Color(0xFF008B9B),
+                showKizKulesi: state.level.monument.id == 'kiz-kulesi',
               ),
             ),
             Positioned(
@@ -327,26 +328,39 @@ class _Bridge extends StatelessWidget {
 }
 
 class _Base extends StatelessWidget {
-  const _Base({required this.icon, required this.label, required this.color});
+  const _Base({
+    required this.icon,
+    required this.label,
+    required this.color,
+    this.showKizKulesi = false,
+  });
   final IconData icon;
   final String label;
   final Color color;
+  final bool showKizKulesi;
   @override
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Container(
-        width: 52,
-        height: 52,
-        decoration: BoxDecoration(
-          color: color,
-          border: Border.all(color: const Color(0xFF17233C), width: 3),
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: const [
-            BoxShadow(color: Color(0x66000000), offset: Offset(0, 3)),
-          ],
-        ),
-        child: Icon(icon, color: Colors.white, size: 30),
+      SizedBox(
+        width: showKizKulesi ? 82 : 52,
+        height: showKizKulesi ? 82 : 52,
+        child: showKizKulesi
+            ? Image.asset(
+                'assets/images/kiz_kulesi_3d.png',
+                fit: BoxFit.contain,
+              )
+            : Container(
+                decoration: BoxDecoration(
+                  color: color,
+                  border: Border.all(color: const Color(0xFF17233C), width: 3),
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: const [
+                    BoxShadow(color: Color(0x66000000), offset: Offset(0, 3)),
+                  ],
+                ),
+                child: Icon(icon, color: Colors.white, size: 30),
+              ),
       ),
       const SizedBox(height: 3),
       SizedBox(
@@ -445,6 +459,23 @@ class _TowerPawn extends StatelessWidget {
   final int level;
   @override
   Widget build(BuildContext context) {
+    final assetPath = _towerAsset(type);
+    if (assetPath != null) {
+      return SizedBox(
+        width: 60,
+        height: 72,
+        child: Stack(
+          alignment: Alignment.bottomCenter,
+          children: [
+            Positioned.fill(child: Image.asset(assetPath, fit: BoxFit.contain)),
+            Text(
+              '★' * level,
+              style: const TextStyle(color: Color(0xFFF5B700), fontSize: 12),
+            ),
+          ],
+        ),
+      );
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -570,6 +601,7 @@ class _CardDeck extends StatelessWidget {
               itemBuilder: (context, index) {
                 final type = TowerType.values[index];
                 final item = towerBlueprints[type]!;
+                final assetPath = _towerAsset(type);
                 final isSelected = type == selected;
                 final affordable = points >= item.cost;
                 return GestureDetector(
@@ -605,13 +637,21 @@ class _CardDeck extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(
-                            _towerIcon(type),
-                            color: isSelected
-                                ? Colors.white
-                                : _towerColor(type),
-                            size: 28,
-                          ),
+                          assetPath != null
+                              ? SizedBox(
+                                  height: 32,
+                                  child: Image.asset(
+                                    assetPath,
+                                    fit: BoxFit.contain,
+                                  ),
+                                )
+                              : Icon(
+                                  _towerIcon(type),
+                                  color: isSelected
+                                      ? Colors.white
+                                      : _towerColor(type),
+                                  size: 28,
+                                ),
                           const Spacer(),
                           Text(
                             item.name,
@@ -735,6 +775,15 @@ IconData _towerIcon(TowerType type) => switch (type) {
   TowerType.yeniceriOkcusu => Icons.architecture_rounded,
   TowerType.sahiTopu => Icons.gps_fixed_rounded,
 };
+
+String? _towerAsset(TowerType type) => switch (type) {
+  TowerType.nazarBoncugu => 'assets/images/nazar_muhafizi_3d.png',
+  TowerType.semaver => 'assets/images/semaver_3d.png',
+  TowerType.mehter => 'assets/images/mehter_3d.png',
+  TowerType.yeniceriOkcusu => 'assets/images/yeniceri_okcusu_3d.png',
+  TowerType.sahiTopu => 'assets/images/sahi_topu_3d.png',
+};
+
 Color _towerColor(TowerType type) => switch (type) {
   TowerType.nazarBoncugu => const Color(0xFF008B9B),
   TowerType.semaver => const Color(0xFFD97724),
