@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppTheme {
-  static const primary = Color(0xFFE87920);
-  static const surface = Color(0xFFFFF5E5);
-  static const ink = Color(0xFF3D220F);
+  static const primary = Color(0xFF7C1F35);
+  static const cream = Color(0xFFFFF7EC);
+  static const navy = Color(0xFF163B5C);
+  static const sky = Color(0xFF4F8CB8);
+  static const ink = Color(0xFF252B35);
 
   static ThemeData get lightTheme {
     return ThemeData(
@@ -11,13 +13,13 @@ abstract final class AppTheme {
       colorScheme: ColorScheme.fromSeed(
         seedColor: primary,
         primary: primary,
-        surface: surface,
+        surface: cream,
         onSurface: ink,
         brightness: Brightness.light,
       ),
-      scaffoldBackgroundColor: surface,
+      scaffoldBackgroundColor: cream,
       appBarTheme: const AppBarTheme(
-        backgroundColor: surface,
+        backgroundColor: cream,
         foregroundColor: ink,
         elevation: 0,
         scrolledUnderElevation: 0,

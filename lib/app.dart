@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'core/theme/app_theme.dart';
-import 'features/tower_defense/presentation/game_screen.dart';
+import 'features/quiz/presentation/twm_quiz_screen.dart';
 
 void runTwmApp() {
   runApp(const TwmApp());
@@ -18,10 +18,10 @@ class _TwmAppState extends State<TwmApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'TWM — Travel With Me',
+      title: 'TWM — Türkiye ile Öğren',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: const TowerDefenseGameScreen(),
+      home: const TwmQuizScreen(),
     );
   }
 }
