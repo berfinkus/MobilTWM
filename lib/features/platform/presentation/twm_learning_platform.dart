@@ -4,6 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../auth/data/local_account_store.dart';
 import '../../quiz/presentation/twm_quiz_screen.dart';
+import '../../study/presentation/geography_map_screen.dart';
+import '../../study/presentation/source_library_screen.dart';
 
 class TwmLearningPlatform extends StatefulWidget {
   const TwmLearningPlatform({super.key});
@@ -407,7 +409,7 @@ class _LearningShellState extends State<LearningShell> {
         onQuiz: _openQuiz,
         onMindMap: () => setState(() => _tab = 1),
       ),
-      MindMapTab(onQuiz: _openQuiz),
+      MindMapTab(onQuiz: _openQuiz, accountEmail: widget.account.email),
       QuizLibraryTab(onQuiz: _openQuiz, accountEmail: widget.account.email),
       ProfileTab(account: widget.account, onSignOut: widget.onSignOut),
     ];
@@ -588,8 +590,13 @@ class DashboardTab extends StatelessWidget {
 }
 
 class MindMapTab extends StatelessWidget {
-  const MindMapTab({super.key, required this.onQuiz});
+  const MindMapTab({
+    super.key,
+    required this.onQuiz,
+    required this.accountEmail,
+  });
   final ValueChanged<QuizSubject> onQuiz;
+  final String accountEmail;
   @override
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.all(20),
@@ -604,6 +611,24 @@ class MindMapTab extends StatelessWidget {
         style: TextStyle(color: Color(0xFF687482)),
       ),
       const SizedBox(height: 22),
+      FilledButton.icon(
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => SourceLibraryScreen(accountEmail: accountEmail),
+          ),
+        ),
+        icon: const Icon(Icons.library_books_outlined),
+        label: const Text('Kaynaklarım'),
+      ),
+      const SizedBox(height: 10),
+      OutlinedButton.icon(
+        onPressed: () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => const GeographyMapScreen())),
+        icon: const Icon(Icons.map_outlined),
+        label: const Text('Türkiye coğrafya haritası'),
+      ),
+      const SizedBox(height: 20),
       Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
