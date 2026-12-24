@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'core/theme/app_theme.dart';
-import 'features/quiz/presentation/twm_quiz_screen.dart';
+import 'features/platform/presentation/twm_learning_platform.dart';
 
 void runTwmApp() {
   runApp(const TwmApp());
@@ -21,7 +21,7 @@ class _TwmAppState extends State<TwmApp> {
       title: 'TWM — Türkiye ile Öğren',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: const TwmQuizScreen(),
+      home: const TwmLearningPlatform(),
     );
   }
 }
