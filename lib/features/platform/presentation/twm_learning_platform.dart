@@ -380,7 +380,10 @@ class _LearningShellState extends State<LearningShell> {
     Navigator.of(context)
         .push<int>(
           MaterialPageRoute(
-            builder: (_) => QuizSessionScreen(subject: subject),
+            builder: (_) => QuizSessionScreen(
+              subject: subject,
+              accountEmail: widget.account.email,
+            ),
           ),
         )
         .then((correct) {
@@ -405,7 +408,7 @@ class _LearningShellState extends State<LearningShell> {
         onMindMap: () => setState(() => _tab = 1),
       ),
       MindMapTab(onQuiz: _openQuiz),
-      QuizLibraryTab(onQuiz: _openQuiz),
+      QuizLibraryTab(onQuiz: _openQuiz, accountEmail: widget.account.email),
       ProfileTab(account: widget.account, onSignOut: widget.onSignOut),
     ];
     return Scaffold(
@@ -656,8 +659,13 @@ class MindMapTab extends StatelessWidget {
 }
 
 class QuizLibraryTab extends StatelessWidget {
-  const QuizLibraryTab({super.key, required this.onQuiz});
+  const QuizLibraryTab({
+    super.key,
+    required this.onQuiz,
+    required this.accountEmail,
+  });
   final ValueChanged<QuizSubject> onQuiz;
+  final String accountEmail;
   @override
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.all(20),
@@ -684,36 +692,93 @@ class QuizLibraryTab extends StatelessWidget {
         style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
       ),
       const SizedBox(height: 10),
-      Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: const Color(0xFFE8F2F8),
-          borderRadius: BorderRadius.circular(18),
+      InkWell(
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => ReviewBookScreen(accountEmail: accountEmail),
+          ),
         ),
-        child: const Row(
-          children: [
-            Icon(Icons.replay_rounded, color: AppTheme.sky),
-            SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Yanlış defteri',
-                    style: TextStyle(fontWeight: FontWeight.w900),
-                  ),
-                  Text(
-                    'Yanlış cevapların burada birikecek.',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF5C6E7D)),
-                  ),
-                ],
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: const Color(0xFFE8F2F8),
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: const Row(
+            children: [
+              Icon(Icons.replay_rounded, color: AppTheme.sky),
+              SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Yanlış defteri',
+                      style: TextStyle(fontWeight: FontWeight.w900),
+                    ),
+                    Text(
+                      'Yanlış cevapların burada birikecek.',
+                      style: TextStyle(fontSize: 12, color: Color(0xFF5C6E7D)),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Icon(Icons.chevron_right_rounded),
-          ],
+              Icon(Icons.chevron_right_rounded),
+            ],
+          ),
         ),
       ),
     ],
+  );
+}
+
+class ReviewBookScreen extends StatefulWidget {
+  const ReviewBookScreen({super.key, required this.accountEmail});
+  final String accountEmail;
+  @override
+  State<ReviewBookScreen> createState() => _ReviewBookScreenState();
+}
+
+class _ReviewBookScreenState extends State<ReviewBookScreen> {
+  List<String> _items = [];
+  String get _key => 'twm.review.${widget.accountEmail.toLowerCase()}';
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (mounted) setState(() => _items = prefs.getStringList(_key) ?? []);
+  }
+
+  Future<void> _remove(int index) async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() => _items.removeAt(index));
+    await prefs.setStringList(_key, _items);
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Yanlış defteri')),
+    body: _items.isEmpty
+        ? const Center(child: Text('Henüz deftere eklenmiş soru yok.'))
+        : ListView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: _items.length,
+            itemBuilder: (_, index) => Card(
+              child: ListTile(
+                title: Text(_items[index]),
+                isThreeLine: true,
+                trailing: IconButton(
+                  tooltip: 'Defterden çıkar',
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () => _remove(index),
+                ),
+              ),
+            ),
+          ),
   );
 }
 

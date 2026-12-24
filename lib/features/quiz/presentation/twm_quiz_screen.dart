@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/theme/app_theme.dart';
 
@@ -582,8 +583,13 @@ class _ProgressRow extends StatelessWidget {
 }
 
 class QuizSessionScreen extends StatefulWidget {
-  const QuizSessionScreen({super.key, required this.subject});
+  const QuizSessionScreen({
+    super.key,
+    required this.subject,
+    this.accountEmail,
+  });
   final QuizSubject subject;
+  final String? accountEmail;
   @override
   State<QuizSessionScreen> createState() => _QuizSessionScreenState();
 }
@@ -595,6 +601,19 @@ class _QuizSessionScreenState extends State<QuizSessionScreen> {
   int _correct = 0;
   bool _checked = false;
 
+  Future<void> _saveForReview(QuizQuestion question) async {
+    final prefs = await SharedPreferences.getInstance();
+    final key =
+        'twm.review.${(widget.accountEmail ?? 'misafir').toLowerCase()}';
+    final items = prefs.getStringList(key) ?? <String>[];
+    final entry =
+        '${question.text}\nDoğru cevap: ${question.options[question.answerIndex]}\n${question.explanation}';
+    if (!items.contains(entry)) {
+      items.add(entry);
+      await prefs.setStringList(key, items);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -602,8 +621,11 @@ class _QuizSessionScreenState extends State<QuizSessionScreen> {
   }
 
   void _checkOrNext() {
-    if (_selected == null) return;
+    if (_selected == null && !_checked) return;
     if (!_checked) {
+      if (_selected != _questions[_index].answerIndex) {
+        _saveForReview(_questions[_index]);
+      }
       setState(() {
         _checked = true;
         if (_selected == _questions[_index].answerIndex) _correct++;
@@ -696,9 +718,18 @@ class _QuizSessionScreenState extends State<QuizSessionScreen> {
                   ),
                 ),
               ),
+            if (!_checked)
+              TextButton.icon(
+                onPressed: () {
+                  _saveForReview(question);
+                  setState(() => _checked = true);
+                },
+                icon: const Icon(Icons.bookmark_add_outlined),
+                label: const Text('Bilemiyorum · deftere ekle'),
+              ),
             const Spacer(),
             FilledButton(
-              onPressed: _selected == null ? null : _checkOrNext,
+              onPressed: _selected == null && !_checked ? null : _checkOrNext,
               child: Text(
                 _checked
                     ? (_index == _questions.length - 1
