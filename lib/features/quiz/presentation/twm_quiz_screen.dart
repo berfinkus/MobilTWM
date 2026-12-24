@@ -638,13 +638,7 @@ class _QuizSessionScreenState extends State<QuizSessionScreen> {
                   'Soru ${_index + 1} / ${_questions.length}',
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
-                const Row(
-                  children: [
-                    Icon(Icons.timer_outlined, size: 18),
-                    SizedBox(width: 4),
-                    Text('00:45'),
-                  ],
-                ),
+                const Icon(Icons.menu_book_outlined, size: 20),
               ],
             ),
             const SizedBox(height: 10),

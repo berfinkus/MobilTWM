@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../auth/data/local_account_store.dart';
@@ -346,8 +347,35 @@ class LearningShell extends StatefulWidget {
 
 class _LearningShellState extends State<LearningShell> {
   int _tab = 0;
-  int _solved = 12;
-  int _correct = 9;
+  int _solved = 0;
+  int _correct = 0;
+
+  String get _todayKey {
+    final now = DateTime.now();
+    return '${widget.account.email.toLowerCase()}.${now.year}-${now.month}-${now.day}';
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProgress();
+  }
+
+  Future<void> _loadProgress() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _solved = prefs.getInt('twm.progress.$_todayKey.solved') ?? 0;
+      _correct = prefs.getInt('twm.progress.$_todayKey.correct') ?? 0;
+    });
+  }
+
+  Future<void> _saveProgress() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('twm.progress.$_todayKey.solved', _solved);
+    await prefs.setInt('twm.progress.$_todayKey.correct', _correct);
+  }
+
   void _openQuiz(QuizSubject subject) {
     Navigator.of(context)
         .push<int>(
@@ -356,11 +384,12 @@ class _LearningShellState extends State<LearningShell> {
           ),
         )
         .then((correct) {
-          if (correct != null) {
+          if (correct != null && mounted) {
             setState(() {
               _solved += quizQuestionsFor(subject).length;
               _correct += correct;
             });
+            _saveProgress();
           }
         });
   }
